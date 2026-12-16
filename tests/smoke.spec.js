@@ -38,3 +38,8 @@ test("moves tasks up and down", async ({ page }) => {
   await row(page, "take shower").getByRole("button", { name: "⬇️" }).click();
   await expect(tasks(page)).toHaveText(["Eat breakfast", "take shower"]);
 });
+
+test("clears all tasks", async ({ page }) => {
+  await page.getByRole("button", { name: "Clear all" }).click({ timeout: 5000 });
+  await expect(tasks(page)).toHaveCount(0);
+});
