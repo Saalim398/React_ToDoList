@@ -16,6 +16,7 @@ function ToDoList() {
   function deleteTask(index) {
     const updatedTasks = tasks.filter((_, i) => i !== index);
     setTasks(updatedTasks);
+    const var1 = null;
   }
   function moveTaskUp(index) {
     if (index > 0) {
