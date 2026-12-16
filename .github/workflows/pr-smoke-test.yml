@@ -44,12 +44,12 @@ jobs:
         env:
           PR_TITLE: ${{ github.event.pull_request.title }}
         with:
-          server_address: ${{ secrets.SMTP_SERVER }}
+          server_address: smtp.gmail.com
           server_port: 465
           secure: true
-          username: ${{ secrets.SMTP_USERNAME }}
+          username: msaalimkhan1304@gmail.com
           password: ${{ secrets.SMTP_PASSWORD }}
-          from: CI Pipeline <${{ secrets.SMTP_USERNAME }}>
+          from: CI Pipeline <msaalimkhan1304@gmail.com>
           to: saalim.khan@anarish.com
           subject: "FAILED: PR #${{ github.event.pull_request.number }} smoke tests (${{ github.repository }})"
           body: |

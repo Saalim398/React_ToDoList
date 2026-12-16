@@ -42,12 +42,12 @@ jobs:
     steps:
       - uses: dawidd6/action-send-mail@v24
         with:
-          server_address: ${{ secrets.SMTP_SERVER }}
+          server_address: smtp.gmail.com
           server_port: 465
           secure: true
-          username: ${{ secrets.SMTP_USERNAME }}
+          username: msaalimkhan1304@gmail.com
           password: ${{ secrets.SMTP_PASSWORD }}
-          from: CI Pipeline <${{ secrets.SMTP_USERNAME }}>
+          from: CI Pipeline <msaalimkhan1304@gmail.com>
           to: saalim.khan@anarish.com
           subject: "Deploy ${{ needs.deploy.result }}: ${{ github.repository }}"
           body: |
