@@ -15,6 +15,8 @@ jobs:
   smoke-test: # set this as the required status check on main
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    outputs:
+      summary: ${{ steps.summary.outputs.text }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -23,7 +25,28 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps chromium
-      - run: npm test # builds, starts the app, runs the tests
+      - name: Run smoke tests # builds, starts the app, runs the tests
+        shell: bash # enables pipefail, so a failing test still fails the step
+        run: npm test 2>&1 | tee test-output.txt
+      - name: Summarise the failure
+        id: summary
+        if: failure()
+        shell: bash
+        run: |
+          end="END-$(uuidgen)"
+          {
+            echo "text<<$end"
+            if [ -f test-output.txt ]; then
+              # From the first failure onwards; the last lines if none is listed.
+              report=$(sed -n '/^ *1) /,$p' test-output.txt)
+              [ -n "$report" ] || report=$(tail -n 40 test-output.txt)
+              printf '%s\n' "$report" | head -c 6000
+              echo
+            else
+              echo "The run failed before the tests started. See the logs."
+            fi
+            echo "$end"
+          } >> "$GITHUB_OUTPUT"
       - name: Upload report and traces
         if: failure()
         uses: actions/upload-artifact@v7
@@ -57,3 +80,6 @@ jobs:
             Author: ${{ github.actor }}
             Pull request: ${{ github.event.pull_request.html_url }}
             Logs, report and traces: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+
+            What failed:
+            ${{ needs.smoke-test.outputs.summary }}
